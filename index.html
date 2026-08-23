@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════
+  HOW TO CUSTOMIZE THIS SITE — read this before sending it
+  ═══════════════════════════════════════════════════════════════════
+  1. PHOTOS
+     Already added and matched: Rajgad, Kasarsai, FML, Camp Burger
+     House, the Lonavala night ride, JM Road, office chai, the
+     surprise, the cozy café shot, and the silhouette.
+     Still missing: a photo for the night-shift/office chapter — send
+     one whenever you have it and I'll drop it into
+     images/01-nightshift.png. Until then that card just shows its
+     gradient glow, which still looks fine on its own.
+     The cover page has no photo by design — it doesn't need one.
+
+  2. SONGS
+     One real song is picked per chapter to match its mood (see the
+     floating player on each card), plus your requested song "Tum Ho
+     Toh Subah Nayi" on the opening page. Tap any player: if you've
+     added a matching mp3 to an "audio" folder (00-cover.mp3,
+     01-nightshift.mp3, 02-lonavala.mp3 ... same numbering as the
+     images), it plays right in the page. If no file is there yet, it
+     opens that song on YouTube in a new tab instead — so it's always
+     listenable either way, nothing ever "does nothing."
+
+  3. THE LAST LINE
+     Search for "SIGN-OFF" near the bottom and rewrite the closing
+     paragraphs and sign line in your own words.
+
+  4. NAVIGATION
+     Scrolls sideways. Mouse wheel is mapped to horizontal movement on
+     desktop; swipe left on phone. Dots at the very bottom jump chapters.
+  ═══════════════════════════════════════════════════════════════════
+-->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Trisha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07070c;
+      --paper: #efe9de;
+      --dim: #9a94a8;
+      --line: rgba(239, 233, 222, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--paper);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      overflow: hidden;
+    }
+
+    ::selection {
+      background: #ff5f56;
+      color: #07070c;
+    }
+
+    /* faint film grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0.045;
+      mix-blend-mode: overlay;
+      background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 55;
+      background: linear-gradient(90deg, #ff5f56, #7b2ff7);
+    }
+
+    /* ============ COUPLE MOTIF — two fluid orbs that melt together / apart ============ */
+    #motif {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      width: 150px;
+      height: 150px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.6;
+      mix-blend-mode: screen;
+      filter: url(#goo);
+    }
+
+    @media(max-width:700px) {
+      #motif {
+        width: 104px;
+        height: 104px;
+        top: 14px;
+        right: 14px;
+        opacity: 0.45;
+      }
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      left: 40%;
+      top: 40%;
+      transform: translate(-50%, -50%);
+      transition:
+        left 1.3s cubic-bezier(.4, 0, .2, 1),
+        top 1.3s cubic-bezier(.4, 0, .2, 1),
+        width 1.3s cubic-bezier(.4, 0, .2, 1),
+        height 1.3s cubic-bezier(.4, 0, .2, 1),
+        background-color 1.3s ease;
+    }
+
+    .player.standalone {
+      margin: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      padding: 10px 16px;
+      max-width: 300px;
+    }
+
+    /* ============ TRACK / PANELS ============ */
+    #track {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .panel {
+      flex: 0 0 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 6vw 84px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 960px;
+      width: 100%;
+      gap: 22px;
+    }
+
+    @media(min-width:900px) {
+      .wrap {
+        flex-direction: row;
+        align-items: center;
+        gap: 60px;
+        text-align: left;
+      }
+
+      .wrap.flip {
+        flex-direction: row-reverse;
+      }
+    }
+
+    /* ============ STATUS PILL ============ */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 13px;
+      border-radius: 999px;
+      color: var(--paper);
+      backdrop-filter: blur(6px);
+    }
+
+    .pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px 2px rgba(74, 222, 128, 0.7);
+      animation: pulse 1.6s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.35
+      }
+    }
+
+    /* ============ HERO CARD ============ */
+    .card {
+      position: relative;
+      width: min(78vw, 300px);
+      aspect-ratio: 9/15.5;
+      border-radius: 30px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px 0;
+    }
+
+    .card .bgimg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.9;
+    }
+
+    .card .tint {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .card .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card .badge {
+      align-self: flex-start;
+    }
+
+    .card h2 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(26px, 6vw, 34px);
+      line-height: 1.05;
+      margin-top: 26px;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card .hi {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 12px;
+      color: #fff;
+      opacity: 0.95;
+    }
+
+    .card .hi-en {
+      font-family: 'Inter', sans-serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 11.5px;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    /* floating music player pill, overlaps bottom of card */
+    .player {
+      position: relative;
+      z-index: 3;
+      margin: 0 -18px 0;
+      padding: 11px 14px;
+      background: rgba(10, 8, 14, 0.62);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .player .play {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player .play svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .player .meta {
+      font-family: 'Inter', sans-serif;
+      line-height: 1.3;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player .meta .t {
+      font-size: 12px;
+      color: #fff;
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player .meta .a {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player .bars {
+      display: none;
+      gap: 2px;
+      align-items: flex-end;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .player .bars i {
+      width: 2px;
+      background: #fff;
+      display: block;
+    }
+
+    .player.playing .bars {
+      display: flex;
+    }
+
+    .player.playing .bars i {
+      animation: bar .9s ease-in-out infinite;
+    }
+
+    .player .bars i:nth-child(1) {
+      height: 40%;
+      animation-delay: 0s;
+    }
+
+    .player .bars i:nth-child(2) {
+      height: 100%;
+      animation-delay: .15s;
+    }
+
+    .player .bars i:nth-child(3) {
+      height: 65%;
+      animation-delay: .3s;
+    }
+
+    @keyframes bar {
+
+      0%,
+      100% {
+        transform: scaleY(.4)
+      }
+
+      50% {
+        transform: scaleY(1)
+      }
+    }
+
+    /* ============ TEXT SIDE ============ */
+    .textside {
+      max-width: 420px;
+    }
+
+    .textside .stamp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(239, 233, 222, 0.55);
+      margin-bottom: 12px;
+    }
+
+    .textside h3 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: clamp(22px, 3.4vw, 30px);
+      color: var(--paper);
+      margin-bottom: 14px;
+      line-height: 1.12;
+    }
+
+    .textside p {
+      font-family: 'Inter', sans-serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--dim);
+    }
+
+    .textside p+p {
+      margin-top: 10px;
+    }
+
+    /* ============ COVER ============ */
+    #cover .wrap {
+      flex-direction: column;
+      text-align: center;
+      gap: 26px;
+    }
+
+    #cover h1 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(42px, 10vw, 84px);
+      color: #fff;
+      line-height: 0.98;
+    }
+
+    #cover .sub {
+      font-family: 'Inter', sans-serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 15px;
+      color: var(--dim);
+      max-width: 36ch;
+    }
+
+    #cover .startbtn {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all .25s ease;
+    }
+
+    #cover .startbtn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 30px rgba(123, 47, 247, 0.35);
+    }
+
+    /* ============ CLOSING ============ */
+    #closing .wrap {
+      flex-direction: column;
+      text-align: center;
+      max-width: 600px;
+      gap: 16px;
+    }
+
+    #closing h2 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(32px, 6vw, 56px);
+      color: #fff;
+    }
+
+    #closing p {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--dim);
+      text-align: left;
+    }
+
+    #closing p+p {
+      margin-top: 12px;
+    }
+
+    #closing .sign {
+      margin-top: 24px;
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 19px;
+      color: #ff5f56;
+    }
+
+    /* ============ NAV DOTS ============ */
+    #dots {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .dot.active {
+      background: #fff;
+      transform: scale(1.5);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      #track {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* ---- per-chapter gradient tints ---- */
+    .t-cover .tint {
+      background: linear-gradient(180deg, rgba(10, 8, 20, 0.15), rgba(6, 6, 14, 0.85));
+    }
+
+    .g-cover1 {
+      background: #1b1035;
+      top: -10%;
+      left: 10%;
+      width: 50vw;
+      height: 50vw;
+    }
+
+    .g-cover2 {
+      background: #0e2a4a;
+      bottom: -10%;
+      right: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-1 .tint {
+      background: linear-gradient(200deg, rgba(26, 26, 78, 0.15), rgba(15, 15, 46, 0.85));
+    }
+
+    .g-1a {
+      background: #1a1a4e;
+      top: 5%;
+      left: 0%;
+      width: 60vw;
+      height: 60vw;
+    }
+
+    .g-1b {
+      background: #2f6fed;
+      bottom: 0%;
+      right: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-2 .tint {
+      background: linear-gradient(200deg, rgba(27, 16, 53, 0.1), rgba(20, 8, 30, 0.85));
+    }
+
+    .g-2a {
+      background: #7b2ff7;
+      top: -5%;
+      right: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-2b {
+      background: #ff3d81;
+      bottom: -5%;
+      left: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-3 .tint {
+      background: linear-gradient(200deg, rgba(122, 14, 43, 0.1), rgba(50, 5, 15, 0.85));
+    }
+
+    .g-3a {
+      background: #7a0e2b;
+      top: 0%;
+      left: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-3b {
+      background: #ff5f56;
+      bottom: -10%;
+      right: 0%;
+      width: 50vw;
+      height: 50vw;
+    }
+
+    .t-4 .tint {
+      background: linear-gradient(200deg, rgba(122, 59, 0, 0.1), rgba(50, 25, 0, 0.85));
+    }
+
+    .g-4a {
+      background: #7a3b00;
+      top: 0%;
+      right: 5%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-4b {
+      background: #ffb347;
+      bottom: -10%;
+      left: 0%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-5 .tint {
+      background: linear-gradient(200deg, rgba(6, 47, 58, 0.1), rgba(3, 20, 26, 0.85));
+    }
+
+    .g-5a {
+      background: #062f3a;
+      top: -5%;
+      left: 5%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-5b {
+      background: #3b82c4;
+      bottom: -5%;
+      right: 0%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-6 .tint {
+      background: linear-gradient(200deg, rgba(74, 28, 18, 0.1), rgba(30, 12, 7, 0.85));
+    }
+
+    .g-6a {
+      background: #4a1c12;
+      top: 0%;
+      right: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-6b {
+      background: #e8a13c;
+      bottom: -10%;
+      left: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-7 .tint {
+      background: linear-gradient(200deg, rgba(18, 56, 34, 0.1), rgba(8, 26, 16, 0.85));
+    }
+
+    .g-7a {
+      background: #123822;
+      top: -5%;
+      left: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-7b {
+      background: #e8c34a;
+      bottom: -5%;
+      right: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-8 .tint {
+      background: linear-gradient(200deg, rgba(11, 16, 48, 0.1), rgba(6, 8, 24, 0.9));
+    }
+
+    .g-8a {
+      background: #0b1030;
+      top: 0%;
+      right: 5%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-8b {
+      background: #5b2a6b;
+      bottom: -10%;
+      left: 0%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-9 .tint {
+      background: linear-gradient(200deg, rgba(122, 75, 0, 0.1), rgba(50, 25, 0, 0.85));
+    }
+
+    .g-9a {
+      background: #7a4b00;
+      top: -5%;
+      left: 5%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-9b {
+      background: #ff4d4d;
+      bottom: -5%;
+      right: 0%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-10 .tint {
+      background: linear-gradient(200deg, rgba(5, 5, 16, 0.2), rgba(3, 3, 10, 0.9));
+    }
+
+    .g-10a {
+      background: #050510;
+      top: 0%;
+      right: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-10b {
+      background: #23305c;
+      bottom: -10%;
+      left: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-11 .tint {
+      background: linear-gradient(200deg, rgba(43, 23, 48, 0.1), rgba(20, 10, 22, 0.85));
+    }
+
+    .g-11a {
+      background: #2b1730;
+      top: -5%;
+      left: 0%;
+      width: 55vw;
+      height: 55vw;
+    }
+
+    .g-11b {
+      background: #2f8f7a;
+      bottom: -5%;
+      right: 5%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .t-closing .tint {
+      background: linear-gradient(200deg, rgba(10, 10, 15, 0.2), rgba(6, 6, 10, 0.9));
+    }
+
+    .g-c1 {
+      background: #c9812f;
+      top: 20%;
+      left: 10%;
+      width: 45vw;
+      height: 45vw;
+    }
+
+    .g-c2 {
+      background: #0a0a0f;
+      bottom: 0%;
+      right: 0%;
+      width: 50vw;
+      height: 50vw;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="stars"></canvas>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+    </filter>
+  </svg>
+  <div id="motif">
+    <div class="orb" id="orbA"></div>
+    <div class="orb" id="orbB"></div>
+  </div>
+
+  <div id="top-progress"></div>
+
+  <div id="track">
+
+    <!-- COVER -->
+    <section class="panel t-cover" id="cover">
+      <div class="glow g-cover1"></div>
+      <div class="glow g-cover2"></div>
+      <div class="wrap">
+        <div class="pill"><span class="dot"></span>two years · still here</div>
+        <h1>For Trisha</h1>
+        <div class="sub">a private log of us — every entry here actually happened.</div>
+        <div class="player standalone" onclick="toggleSong(this)">
+          <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <div class="bars"><i></i><i></i><i></i></div>
+          </div>
+          <div class="meta">
+            <div class="t">Tum Ho Toh Subah Nayi</div>
+            <div class="a">add artist once confirmed</div>
+          </div>
+          <audio src="audio/Tum Ho Toh.mp3"></audio>
+        </div>
+        <button class="startbtn" onclick="goTo(1)">Start reading →</button>
+      </div>
+    </section>
+
+    <!-- 01 NIGHT SHIFT -->
+    <section class="panel t-1" id="p1">
+      <div class="glow g-1a"></div>
+      <div class="glow g-1b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/01-we in a Night Office.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 01 · 23:40</div>
+            <h2>Night shift,<br>just us</h2>
+            <div class="hi">रात लंबी थी, पर अपनी थी</div>
+            <div class="hi-en">the night was long, but it was ours</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Tera Yaar Hoon Main</div>
+              <div class="a">We Initially Started with Very Good Friendship !!!</div>
+            </div>
+            <audio src="audio/Tera Yaar Hoon Main.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">4th floor, mostly empty</div>
+          <h3>Where it started</h3>
+          <p>Everyone else had gone home. Just the two of us, the hum of the AC, and whatever deadline we were
+            pretending to take seriously. I don't remember the work — I remember an empty office at midnight feeling
+            like the best place in the world, because you were in it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 LONAVALA -->
+    <section class="panel t-2" id="p2">
+      <div class="glow g-2a"></div>
+      <div class="glow g-2b"></div>
+      <div class="wrap flip">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/02-lonavala.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 02 · 02:15</div>
+            <h2>The first<br>long drive</h2>
+            <div class="hi">सफ़र छोटा था, यादें लंबी</div>
+            <div class="hi-en">the trip was short, the memories weren't</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Ek Din Aap Yun</div>
+              <div class="a">This Long Drive I dont know we come this long</div>
+            </div>
+            <audio src="audio/Ek Din Aap Yun.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">Mumbai–Pune expressway</div>
+          <h3>Lonavala, 2am</h3>
+          <p>We barely knew each other yet, and somehow we ended up on the highway at 2am headed to Lonavala, windows
+            down, no real plan. I think that's where this quietly began — before either of us had the guts to admit it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 FML -->
+    <section class="panel t-3" id="p3">
+      <div class="glow g-3a"></div>
+      <div class="glow g-3b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/03-fml.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 03 · the real first date</div>
+            <h2>Dinner<br>at FML</h2>
+            <div class="hi">पहली मुलाक़ात, आख़िरी नहीं</div>
+            <div class="hi-en">first date, not the last</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Tu Mile Dil Khile</div>
+              <div class="a">Our FML Dinner Dates !!!</div>
+            </div>
+            <audio src="audio/Tu Mile Dil Khile.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">20:30 · FML</div>
+          <h3>This is the one that counts</h3>
+          <p>Both of us dressed a little too carefully for "just colleagues grabbing dinner," ordering slow, talking
+            slower, neither of us wanting to be the one to say it was getting late. Every "first" after this one only
+            happened because this dinner went the way it did.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 PUNE CAMP BURGER -->
+    <section class="panel t-4" id="p4">
+      <div class="glow g-4a"></div>
+      <div class="glow g-4b"></div>
+      <div class="wrap flip">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/04-punecamp.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 04 · our usual</div>
+            <h2>The famous<br>burger</h2>
+            <div class="hi">छोटी दुकान, बड़ी यादें</div>
+            <div class="hi-en">small shop, big memories</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Meri Sanson Mein Basa Hai</div>
+              <div class="a">Our Burger Plan's</div>
+            </div>
+            <audio src="audio/Meri Sanson Mein Basa Hai.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">21:05 · Camp</div>
+          <h3>Not the first, still ours</h3>
+          <p>Not our first date — FML holds that title — but this tiny, always-crowded burger place in Camp still became
+            ours. We'd order too little on purpose, just so we'd have a reason to stay a bit longer and share fries.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 JM ROAD / FC ROAD -->
+    <section class="panel t-5" id="p5">
+      <div class="glow g-5a"></div>
+      <div class="glow g-5b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/05-jmroad.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 05 · didn't want it to end</div>
+            <h2>JM Road,<br>then FC Road</h2>
+            <div class="hi">बातें खत्म नहीं होती थीं</div>
+            <div class="hi-en">the conversation never wanted to end</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Main Rahoon Ya Na Rahoon</div>
+              <div class="a">I Will Miss You Each Part Of Pune</div>
+            </div>
+            <audio src="audio/Main Rahoon Ya Na Rahoon.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">late evening · JM Road garden</div>
+          <h3>Five more minutes, four times</h3>
+          <p>Sitting outside that garden way longer than we meant to, before finally giving up and walking it off all
+            the way to FC Road instead. Nothing planned, nowhere to be — just the two of us stretching out a night
+            neither of us wanted to end.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 CHAI / talks -->
+    <section class="panel t-6" id="p6">
+      <div class="glow g-6a"></div>
+      <div class="glow g-6b"></div>
+      <div class="wrap flip">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/06-chai.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 06 · recurring</div>
+            <h2>Chai, coffee,<br>and us</h2>
+            <div class="hi">चाय के साथ, हमारी बातें</div>
+            <div class="hi-en">chai, and a talks, every single time</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Ve Haaniyaan</div>
+              <div class="a">i will always miss this office chai</div>
+            </div>
+            <audio src="audio/Ve Haaniyaan.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">pantry / stairwell</div>
+          <h3>A little break, a lot of memories</h3>
+          <p>The best part of the workday was never the work — it was those chai breaks with you, sitting for a few
+            minutes, talking about
+            everything and nothing, and wishing the break didn't have to end.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 RAJGAD -->
+    <section class="panel t-7" id="p7">
+      <div class="glow g-7a"></div>
+      <div class="glow g-7b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/07-rajgad.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 07 · best trip</div>
+            <h2>Rajgad,<br>peak summer</h2>
+            <div class="hi">धूप में भी साथ चले</div>
+            <div class="hi-en">we walked together even in the heat</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Main Kabhi Bhoolunga Na Tujhe</div>
+              <div class="a">Offcourse My Favorite Day with YOU!!</div>
+            </div>
+            <audio src="audio/Main Kabhi Bhoolunga Na Tujhe.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">05:30 · Rajgad fort</div>
+          <h3>The climb that proved it</h3>
+          <p>Climbing in brutal summer heat, completely underprepared, completely worth it. No office, no shifts — just
+            the two of us, out of breath, feeling more like us than we ever had.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 LATE NIGHT -->
+    <section class="panel t-8" id="p8">
+      <div class="glow g-8a"></div>
+      <div class="glow g-8b"></div>
+      <div class="wrap flip">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/08-latenight.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 08 · redacted</div>
+            <h2>The quiet<br>we kept</h2>
+            <div class="hi">कुछ रातें सिर्फ़ हमारी थीं</div>
+            <div class="hi-en">some nights were only ours</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Tere Hawaale</div>
+              <div class="a">Moments Are Always Be There with Me</div>
+            </div>
+            <audio src="audio/Tere Hawaale.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">late · just the two of us</div>
+          <h3>Never told anyone</h3>
+          <p>Some of the best nights were the ones nobody else knew about, kept just between us on purpose. I'm not
+            writing those down here — you know exactly which nights I mean.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 SURPRISE -->
+    <section class="panel t-9" id="p9">
+      <div class="glow g-9a"></div>
+      <div class="glow g-9b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/09-surprise.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 09 · yellow + black denim</div>
+            <h2>The day I<br>surprised you</h2>
+            <div class="hi">तुम्हारी आँखों में वो पल</div>
+            <div class="hi-en">that moment, in your eyes</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Dil-Jhoom</div>
+              <div class="a">I Am Very Happy You Loved It !!!</div>
+            </div>
+            <audio src="audio/Dil-Jhoom.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">the entry hall, decorated, waiting</div>
+          <h3>Weeks of planning</h3>
+          <p>The whole entry hall covered in our photos, projected on the wall, weeks of planning you had no idea about.
+            You in yellow, me in that black denim jacket and white tee — I still think about your face the second you
+            realized what it was.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 MOVIES -->
+    <section class="panel t-10" id="p10">
+      <div class="glow g-10a"></div>
+      <div class="glow g-10b"></div>
+      <div class="wrap flip">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/10-movies.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 10 · too many to count</div>
+            <h2>All the<br>movies</h2>
+            <div class="hi">अंधेरे में भी हाथ पकड़े रखा</div>
+            <div class="hi-en">held on, even in the dark</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Mitwaa</div>
+              <div class="a">Movies give us a chance to escape reality</div>
+            </div>
+            <audio src="audio/Mitwaa.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">too many showtimes to count</div>
+          <h3>Our go-to excuse</h3>
+          <p>I've lost count of how many times "let's just go watch something" turned into our go-to excuse. I don't
+            remember most of the movies. I remember every popcorn argument, and the ten minutes after, still talking
+            about nothing important.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 KASARSAI -->
+    <section class="panel t-11" id="p11">
+      <div class="glow g-11a"></div>
+      <div class="glow g-11b"></div>
+      <div class="wrap">
+        <div class="card">
+          <div class="bgimg" style="background-image:url('images/11-kasarsai.png')"></div>
+          <div class="tint"></div>
+          <div class="content">
+            <div class="pill badge"><span class="dot"></span>entry 11 · most recent</div>
+            <h2>Kasarsai<br>Pathar</h2>
+            <div class="hi">आख़िरी सफ़र, फिर भी नया लगा</div>
+            <div class="hi-en">the last trip, but it still felt new</div>
+          </div>
+          <div class="player" onclick="toggleSong(this)">
+            <div class="play"><svg class="icon-play" viewBox="0 0 24 24" fill="#07070c">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="bars"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meta">
+              <div class="t">Dooron Dooron</div>
+              <div class="a">This part of our Story Always Special !</div>
+            </div>
+            <audio src="audio/Dooron Dooron.mp3"></audio>
+          </div>
+        </div>
+        <div class="textside">
+          <div class="stamp">our most recent one</div>
+          <h3>Still felt like the first time</h3>
+          <p>Our most recent trip, and it still felt like the first one — same easy quiet, same feeling like time wasn't
+            moving. Two years in, and you could still make an ordinary weekend feel worth holding onto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING -->
+    <section class="panel t-closing" id="closing">
+      <div class="glow g-c1"></div>
+      <div class="glow g-c2"></div>
+      <div class="wrap">
+        <div class="pill"><span class="dot"></span>final entry · clocking out</div>
+        <h2>Now</h2>
+        <div class="hi" style="font-family:'Baloo 2',sans-serif; font-size:16px; color:#ff5f56;">बिना नाम के, फिर भी सच
+        </div>
+        <div class="hi-en" style="opacity:0.7; margin-bottom:8px;">without a name, still real</div>
+        <!-- SIGN-OFF: edit these paragraphs and the sign line to say exactly what you want -->
+        <p>We both know what's happening — new offices, new cities, and no real name for whatever this was. No tag, no
+          title, nothing we ever had to explain to anyone. Just night shifts, dinner at FML, burgers in Camp, a very
+          long drive to Lonavala, evenings that ran too long on JM Road, and a fort in the summer heat neither of us has
+          stopped talking about.</p>
+        <p>I built this because I didn't want any of it to quietly disappear into old chats and camera rolls. Wherever
+          you end up, I hope some ordinary day you open this again and it makes you smile the way it made me smile
+          putting it together.</p>
+        <p>Whatever this was, it was real. Thank you for two years of it.</p>
+        <div class="sign">— always the seat next to yours</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="dots"></div>
+
+  <script>
+    // ---------- starfield ----------
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function makeStars() {
+      const count = Math.floor((canvas.width * canvas.height) / 9000);
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1.1 + 0.2, s: Math.random() * 0.02 + 0.005, phase: Math.random() * Math.PI * 2
+      }));
+    }
+    let t = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#efe9de';
+      stars.forEach(st => {
+        const alpha = 0.15 + Math.abs(Math.sin(t * st.s + st.phase)) * 0.4;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1; t++; requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', () => { resize(); makeStars(); });
+    resize(); makeStars(); draw();
+
+    // ---------- track nav ----------
+    const track = document.getElementById('track');
+    const panels = Array.from(document.querySelectorAll('.panel'));
+    const dotsWrap = document.getElementById('dots');
+    panels.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.addEventListener('click', () => goTo(i));
+      dotsWrap.appendChild(d);
+    });
+    const dots = Array.from(dotsWrap.children);
+
+    function goTo(i) { panels[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); }
+    window.goTo = goTo;
+
+    // ---------- couple motif: fluid two-orb blend, one config per panel ----------
+    const stageConfigs = [
+      { a: [35, 40], b: [65, 60], s: 70, ca: '#1b1035', cb: '#0e2a4a' }, // cover — drifting, apart
+      { a: [42, 45], b: [58, 50], s: 64, ca: '#1a1a4e', cb: '#2f6fed' }, // night shift — close, quiet
+      { a: [30, 60], b: [60, 30], s: 60, ca: '#7b2ff7', cb: '#ff3d81' }, // lonavala — diagonal motion
+      { a: [46, 50], b: [56, 48], s: 70, ca: '#7a0e2b', cb: '#ff5f56' }, // FML — nearly merged
+      { a: [32, 55], b: [66, 42], s: 56, ca: '#7a3b00', cb: '#ffb347' }, // burger — playful, bouncy
+      { a: [30, 50], b: [62, 52], s: 58, ca: '#062f3a', cb: '#3b82c4' }, // JM/FC road — side by side
+      { a: [22, 38], b: [76, 60], s: 54, ca: '#4a1c12', cb: '#e8a13c' }, // chai/fights — pulled apart
+      { a: [18, 76], b: [58, 22], s: 60, ca: '#123822', cb: '#e8c34a' }, // rajgad — climbing diagonal
+      { a: [47, 50], b: [53, 50], s: 74, ca: '#0b1030', cb: '#5b2a6b' }, // late night — fully merged
+      { a: [45, 44], b: [57, 56], s: 84, ca: '#7a4b00', cb: '#ff4d4d' }, // surprise — big, glowing merge
+      { a: [38, 50], b: [62, 50], s: 58, ca: '#050510', cb: '#23305c' }, // movies — calm, side by side
+      { a: [44, 48], b: [56, 52], s: 66, ca: '#2b1730', cb: '#2f8f7a' }, // kasarsai — soft, slow merge
+      { a: [14, 22], b: [86, 82], s: 50, ca: '#c9812f', cb: '#0a0a0f' }  // now — drifting apart
+    ];
+    const orbA = document.getElementById('orbA');
+    const orbB = document.getElementById('orbB');
+    function applyStage(i) {
+      const cfg = stageConfigs[i] || stageConfigs[0];
+      orbA.style.left = cfg.a[0] + '%'; orbA.style.top = cfg.a[1] + '%';
+      orbA.style.width = cfg.s + 'px'; orbA.style.height = cfg.s + 'px';
+      orbA.style.background = cfg.ca;
+      orbB.style.left = cfg.b[0] + '%'; orbB.style.top = cfg.b[1] + '%';
+      orbB.style.width = (cfg.s * 0.9) + 'px'; orbB.style.height = (cfg.s * 0.9) + 'px';
+      orbB.style.background = cfg.cb;
+    }
+
+    track.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) { track.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+
+    function updateUI() {
+      const max = track.scrollWidth - track.clientWidth;
+      const pct = max > 0 ? (track.scrollLeft / max) * 100 : 0;
+      document.getElementById('top-progress').style.width = pct + '%';
+      let activeIdx = 0, bestDist = Infinity;
+      panels.forEach((p, i) => {
+        const dist = Math.abs(p.offsetLeft - track.scrollLeft);
+        if (dist < bestDist) { bestDist = dist; activeIdx = i; }
+      });
+      dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+      applyStage(activeIdx);
+    }
+    track.addEventListener('scroll', updateUI);
+    window.addEventListener('resize', updateUI);
+    window.addEventListener('load', updateUI);
+    updateUI();
+
+    // ---------- music player ----------
+    let currentAudio = null, currentChip = null;
+    function toggleSong(chip) {
+      const audio = chip.querySelector('audio');
+      const playIcon = chip.querySelector('.icon-play');
+      const title = chip.querySelector('.meta .t')?.textContent || '';
+      const artist = chip.querySelector('.meta .a')?.textContent || '';
+
+      if (currentAudio && currentAudio !== audio) {
+        currentAudio.pause();
+        currentChip.classList.remove('playing');
+        currentChip.querySelector('.icon-play').style.display = 'flex';
+      }
+
+      if (audio.paused) {
+        audio.play().then(() => {
+          chip.classList.add('playing');
+          playIcon.style.display = 'none';
+          currentAudio = audio; currentChip = chip;
+        }).catch(() => {
+          // no local mp3 in the audio/ folder yet — open it on YouTube instead
+          const q = encodeURIComponent(title + ' ' + artist + ' song');
+          window.open('https://www.youtube.com/results?search_query=' + q, '_blank', 'noopener');
+        });
+      } else {
+        audio.pause();
+        chip.classList.remove('playing');
+        playIcon.style.display = 'flex';
+      }
+    }
+    window.toggleSong = toggleSong;
+    document.querySelectorAll('audio').forEach(a => {
+      a.addEventListener('ended', () => {
+        const chip = a.closest('.player');
+        chip.classList.remove('playing');
+        chip.querySelector('.icon-play').style.display = 'flex';
+      });
+    });
+  </script>
+</body>
+
+</html>
